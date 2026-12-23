@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Percentage Calculator | sales.marketing</title>
+<meta name="description" content="Calculate percentages, sales growth, discounts, margins and original prices. See the formula and working as you type.">
+<link rel="canonical" href="https://sales.marketing/tools/percentage-calculator/">
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1160px;padding:0 4%;font:18px/1.45 Arial,sans-serif;color:#242321}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}nav{padding:32px 0 48px}nav img{display:block;width:min(30vw,238px)}a,button{color:#715b64;font-weight:bold;text-underline-offset:4px}nav a{text-decoration:none}h1,h2,p{margin:0}h1{letter-spacing:-.055em;font-size:clamp(38px,6vw,78px);line-height:1.02}header p{color:#60605c;margin:14px 0 30px}.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}.panel{border-radius:7px;padding:clamp(24px,3.3vw,46px);background:#f6f0ec;min-width:0}.answer{background:#58644f;color:white;display:flex;flex-direction:column;justify-content:space-between;gap:22px}label,h2{display:block;font-size:17px;font-weight:bold}input,select,button{font:inherit;border-radius:5px}input,select{width:100%;padding:15px 12px;margin-top:8px;border:1px solid #b7aaa4;background:white;color:inherit;font-size:18px}input{font-size:26px;font-weight:bold}select{font-weight:bold}.fields{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0}button{cursor:pointer;background:transparent;font-size:16px;font-weight:bold;border:0;padding:10px 0;text-decoration:underline;text-underline-offset:4px}button:hover,a:hover{text-decoration:underline}button:disabled{opacity:.55}.answer button{color:white}output{display:block;font-size:clamp(44px,5vw,74px);line-height:1.08;font-weight:700;letter-spacing:-.045em;overflow-wrap:anywhere}#work{border-top:1px solid #ffffff70;padding-top:20px;overflow-wrap:anywhere}#work p{margin-top:6px}aside{margin:32px 0;padding:26px;background:#f0f2ed;border-radius:6px}aside h2{font-size:22px}aside button{text-align:left;margin-right:22px}footer{padding:20px 0 36px;font-size:16px;flex-wrap:wrap}#note{font-size:15px;color:#655a56}#status{font-size:14px}#formula{font-size:16px;color:#eef2ea}
+@media(max-width:760px){.grid{grid-template-columns:1fr}nav{padding:24px 0 32px;font-size:15px}nav img{width:43vw}header p{font-size:16px;margin:12px 0 20px}.panel{padding:20px}.fields{gap:12px;margin:18px 0 10px}.fields label{display:flex;flex-direction:column;justify-content:space-between;font-size:15px;min-width:0}input,select{font-size:16px;padding:12px 8px}.answer{gap:14px}aside button{display:block}h1{font-size:clamp(36px,10vw,55px)}}
+</style></head><body>
+<nav><a href="/"><img src="/assets/sales-marketing-logo-new.svg?v=2" alt="sales.marketing"></a><a href="/#contact">Let’s talk ↗</a></nav>
+<main><header><h1>Percentage calculator</h1><p>Check a discount, measure sales growth or work out your profit margin.</p></header>
+<div class="grid"><section class="panel"><label for="mode">What do you want to calculate?</label><select id="mode"></select>
+<div class="fields"><label><span id="first"></span><input id="a" inputmode="decimal" autocomplete="off"></label><label><span id="second"></span><input id="b" inputmode="decimal" autocomplete="off"></label></div>
+<div class="row"><button id="reset">Reset example</button><button id="clear">Clear</button></div><p id="note"></p></section>
+<section class="panel answer"><div class="row"><h2 id="title">Result</h2><button id="copy">Copy result</button></div><output id="result" for="a b" aria-labelledby="title"></output><div id="work"><h2>How it works</h2><p id="formula"></p><p id="steps"></p><p id="status" role="status"></p></div></section></div>
+<aside><h2>Try a business example</h2><button data-i="1">18 sales from 240 leads</button><button data-i="2">Revenue from £4,000 to £5,000</button><button data-i="6">15% off £80</button></aside></main>
+<footer><a href="/">← sales.marketing</a><a href="/#contact">Talk to us about growing your sales ↗</a></footer>
+<script>
+const modes=[
+['Percentage of a number','Percentage (%)','Number',20,150,'Amount','A ÷ 100 × B',(a,b)=>a/100*b],
+['What percentage is it?','Part','Whole',18,240,'Share (%)','A ÷ B × 100',(a,b)=>a/b*100],
+['Percentage change','Original value','New value',4000,5000,'Change (%)','(B − A) ÷ A × 100',(a,b)=>a>0?(b-a)/a*100:NaN,'Use a positive starting value. A negative result means a decrease.'],
+['Percentage difference','First value','Second value',10,12,'Difference (%)','|A − B| ÷ ((A + B) ÷ 2) × 100',(a,b)=>a>=0&&b>=0?Math.abs(a-b)/((a+b)/2)*100:NaN,'Use non-negative values with a non-zero average.'],
+['Reverse an increase','Final value','Increase (%)',120,20,'Original value','A ÷ (1 + B ÷ 100)',(a,b)=>b>=0?a/(1+b/100):NaN,'Enter the increase as a positive percentage or zero.'],
+['Increase a number','Starting value','Increase (%)',150,20,'New value','A × (1 + B ÷ 100)',(a,b)=>b>=0?a*(1+b/100):NaN,'Enter a non-negative increase.'],
+['Decrease or discount','Starting value','Discount (%)',80,15,'Discounted value','A × (1 − B ÷ 100)',(a,b)=>b>=0&&b<=100?a*(1-b/100):NaN,'Enter a discount from 0 to 100%.'],
+['Reverse a decrease','Final value','Decrease (%)',80,20,'Original value','A ÷ (1 − B ÷ 100)',(a,b)=>b>=0&&b<100?a/(1-b/100):NaN,'Enter a decrease from 0% to less than 100%.'],
+['Percentage error','Estimate','Actual value',95,100,'Error (%)','|A − B| ÷ |B| × 100',(a,b)=>Math.abs((a-b)/b)*100],
+['Sales margin','Selling price','Unit cost',100,60,'Margin (%)','(A − B) ÷ A × 100',(a,b)=>a>0?(a-b)/a*100:NaN,'Use a positive selling price.'],
+['Net profit margin','Revenue','Net profit',5000,750,'Net margin (%)','B ÷ A × 100',(a,b)=>a>0?b/a*100:NaN,'Use positive revenue. Enter a loss as a negative profit.'],
+['Gross profit margin','Revenue','Cost of goods sold',5000,3000,'Gross margin (%)','(A − B) ÷ A × 100',(a,b)=>a>0?(a-b)/a*100:NaN,'Use positive revenue.'],
+['Markup','Cost','Selling price',60,90,'Markup (%)','(B − A) ÷ A × 100',(a,b)=>a>0?(b-a)/a*100:NaN,'Use a positive cost.'],
+['Price for a target margin','Cost','Target margin (%)',60,40,'Selling price','A ÷ (1 − B ÷ 100)',(a,b)=>a>0&&b<100&&b>=0?a/(1-b/100):NaN,'Use a positive cost and a margin from 0% to less than 100%.'],
+['Find the whole','Part','Percentage (%)',30,20,'Whole','A ÷ (B ÷ 100)',(a,b)=>a/(b/100)]
+];
+const el=id=>document.getElementById(id), mode=el('mode'),x=el('a'),y=el('b'),out=el('result');
+modes.forEach((m,i)=>mode.add(new Option(m[0],i)));
+const fmt=n=>Math.abs(n)>1e12||Math.abs(n)>0&&Math.abs(n)<.000001?n.toExponential(5):n.toLocaleString('en-GB',{maximumFractionDigits:6});
+function parseValue(s){s=s.trim().replace(/^[£$€]/,'').replace(/%$/,'');return /^[+-]?(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/.test(s)?Number(s.replaceAll(',','')):NaN}
+function calculate(){
+const m=modes[mode.value],a=parseValue(x.value),b=parseValue(y.value),r=m[7](a,b),valid=Number.isFinite(a)&&Number.isFinite(b)&&Number.isFinite(r);
+el('status').textContent='';el('copy').disabled=!valid;
+out.textContent=valid?fmt(r)+(m[5].endsWith('(%)')?'%':''):'—';
+el('formula').textContent=m[6].replace('A',m[1].replace(' (%)','')).replace(/\bB\b/,m[2].replace(' (%)',''));
+el('steps').textContent=valid?m[6].replace('A',a<0?'('+fmt(a)+')':fmt(a)).replace('B',b<0?'('+fmt(b)+')':fmt(b))+' = '+out.textContent:!x.value.trim()||!y.value.trim()?'Enter both values.':!Number.isFinite(a)||!Number.isFinite(b)?'Use numbers with a decimal point.':m[8]||'Check the values. You cannot divide by zero.';
+}
+function loadExample(i){
+mode.value=i;const m=modes[i];el('first').textContent=m[1];el('second').textContent=m[2];x.value=m[3];y.value=m[4];el('title').textContent=m[5].replace(' (%)','');el('note').textContent=m[8]||'Results update as you type.';calculate()
+}
+mode.onchange=el('reset').onclick=()=>loadExample(mode.value);
+x.oninput=y.oninput=calculate;
+el('clear').onclick=()=>{x.value=y.value='';calculate();x.focus()};
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(out.textContent);el('status').textContent='Result copied.'}catch{el('status').textContent='Select the result to copy it manually.'}};
+document.querySelectorAll('[data-i]').forEach(btn=>btn.onclick=()=>{loadExample(btn.dataset.i);mode.focus()});
+loadExample(0);
+</script></body></html>
