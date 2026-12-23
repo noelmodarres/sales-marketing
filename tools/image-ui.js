@@ -1,11 +1,11 @@
 const $=id=>document.getElementById(id),compress=document.body.dataset.compress==='true';
 const ext={JPEG:'jpg',PNG:'png',WEBP:'webp',GIF:'gif',BMP:'bmp',TIFF:'tiff',ICO:'ico',AVIF:'avif',HEIC:'heic',JXL:'jxl'};
-let file,worker,original,result,download,busy=false,seq=0;
+let outputBlob,file,worker,original,result,download,busy=false,seq=0;
 const size=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
 function show(after){$('preview').src=after?result:original;$('before').setAttribute('aria-pressed',!after);$('after').setAttribute('aria-pressed',after)}
 function invalidate(){
  for(const url of [result,download])if(url)URL.revokeObjectURL(url);
- result=download=null;$('save').hidden=$('tabs').hidden=true;$('save').removeAttribute('href');$('size').textContent=$('status').textContent='';
+ destination.textContent='';outputBlob=null;$('saveAs').hidden=true;result=download=null;$('save').hidden=$('tabs').hidden=true;$('save').removeAttribute('href');$('size').textContent=$('status').textContent='';
  if(original)show(false);
  const fmt=$('format').value;
  $('range').hidden=!['JPEG','WEBP','AVIF','JXL'].includes(fmt);$('value').textContent=$('quality').value+'%';$('dimensions').hidden=fmt==='ICO';
@@ -38,7 +38,9 @@ async function run(inspect){
  }else{
  result=url;show(true);$('tabs').hidden=false;
  const suffix=ext[r.format],bytes=r.data.byteLength,diff=(1-bytes/file.size)*100;
- download=URL.createObjectURL(new Blob([r.data],{type:'image/'+(r.format==='ICO'?'x-icon':r.format.toLowerCase())}));
+ outputBlob=new Blob([r.data],{type:'image/'+(r.format==='ICO'?'x-icon':r.format.toLowerCase())});
+ download=URL.createObjectURL(outputBlob);
+ $('saveAs').hidden=typeof window.showSaveFilePicker!=='function';
  $('save').href=download;$('save').download=file.name.replace(/\.[^.]+$/,'')+(compress?'-compressed':'-converted')+'.'+suffix;
  $('save').textContent='Download '+r.format+' · '+size(bytes);$('save').hidden=false;
  $('status').textContent=diff>0?(diff<.1?'Under 0.1':diff.toFixed(1))+'% smaller':diff===0?'Same file size':'Larger than the original'+(compress?'. Try lower quality or smaller dimensions.':'.');
@@ -54,4 +56,19 @@ $('file').onchange=()=>choose($('file').files[0]);$('pick').onclick=$('change').
 $('pick').ondragover=e=>{e.preventDefault();$('pick').classList.add('over')};$('pick').ondragleave=()=>$('pick').classList.remove('over');
 $('pick').ondrop=e=>{e.preventDefault();$('pick').classList.remove('over');choose(e.dataTransfer.files[0])};
 $('remove').onclick=clear;$('before').onclick=()=>show(false);$('after').onclick=()=>show(true);
-$('run').onclick=()=>run(false);$('format').onchange=$('limit').onchange=$('quality').oninput=invalidate;invalidate();
+$('run').onclick=()=>run(false);$('format').onchange=$('limit').onchange=$('quality').oninput=invalidate;
+const picker=document.createElement('button');
+picker.id='saveAs';picker.hidden=true;picker.textContent='Save as…';picker.style.marginTop='10px';$('save').after(picker);
+const destination=document.createElement('small');destination.setAttribute('role','status');destination.style.marginTop='10px';picker.after(destination);
+picker.onclick=async()=>{
+ const blob=outputBlob,name=$('save').download;if(!blob)return;
+ picker.disabled=true;
+ try{
+  const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Image file',accept:{[blob.type]:['.'+name.split('.').pop()]}}]});
+  const stream=await handle.createWritable();
+  await stream.write(blob);await stream.close();
+  if(blob===outputBlob)destination.textContent='Saved '+handle.name;
+ }catch(e){if(e.name!=='AbortError'&&blob===outputBlob)destination.textContent='Unable to save here. Try Download instead.'}
+ finally{picker.disabled=false}
+};
+invalidate();
