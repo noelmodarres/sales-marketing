@@ -1,0 +1,27 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coin flip | sales.marketing</title><style>
+*{box-sizing:border-box}body{margin:auto;max-width:1160px;padding:0 28px 48px;font:18px/1.45 Arial,sans-serif;color:#242321}nav,.line{display:flex;align-items:center;justify-content:space-between;gap:16px}nav{padding:28px 0 50px}nav img{display:block;width:min(299px,43vw)}a{color:#715b64;text-decoration:none}nav a{font-weight:bold}nav a:hover{text-decoration:underline}h1,h2,p{margin:0}h1{font-size:clamp(58px,9vw,108px);line-height:1;letter-spacing:-.065em}h2{font-size:clamp(26px,3vw,36px);line-height:1.06;letter-spacing:-.04em}p{color:#555;margin-top:12px}button{cursor:pointer;font:inherit;font-weight:bold}a:focus-visible,button:focus-visible{outline:3px solid #34212c;outline-offset:5px}
+@media(max-width:650px){body{padding:0 18px 32px;font-size:16px}nav{padding:22px 0 36px}}
+
+main{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:5vw;background:#f6f0ec;padding:5%;border-radius:12px}.stage{background:#715b64;border-radius:10px;text-align:center;color:white;padding:36px 20px;perspective:1000px}.coin{width:174px;height:174px;position:relative;margin:28px auto 38px;transform-style:preserve-3d}.face{position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,#fff3cd,#efba6b);border:7px solid #ffe5ac;box-shadow:inset 0 0 0 3px #ba8241,inset 0 0 0 9px #ffdf99,inset 0 0 0 11px #c48d48,0 5px #b17a39;backface-visibility:hidden;display:grid;place-items:center;color:#80552b;font:bold 96px Georgia}.back{transform:rotateX(180deg)}#result{font-size:32px;line-height:1.2;display:block;font-weight:bold}.flip{width:100%;background:white;color:#715b64;border:0;border-radius:6px;padding:16px;margin-top:24px}.flip:hover{background:#f6f0ec}.flip:disabled{cursor:wait}.counts{margin:30px 0 12px;display:flex;gap:28px}.counts strong{display:block;font-size:30px;color:#715b64}.reset{background:none;border:0;text-decoration:underline;color:#715b64;padding:8px 0;font-size:16px}.reset:disabled{opacity:.55;cursor:default}
+@media(max-width:760px){main{display:flex;flex-direction:column;align-items:stretch;padding:22px;gap:22px}.intro{display:contents}.stage{order:2;padding:20px}.stats{order:3}.counts{margin:0;justify-content:space-between}.coin{width:132px;height:132px;margin:20px auto 28px}.face{font-size:74px}.flip{margin-top:16px}#result{font-size:26px}}
+</style></head><body><nav><a href="/"><img src="/assets/sales-marketing-logo-new.svg?v=2" alt="sales.marketing"></a><a href="/extras/">← Extras</a></nav><main><div class="intro"><div><h1>Coin flip</h1><p>Heads or tails? Each flip has a 50% chance of either outcome, independent of previous flips.</p></div>
+<div class="stats"><div class="counts"><div>Heads<strong id="heads">0</strong></div><div>Tails<strong id="tails">0</strong></div><div>Total<strong id="total">0</strong></div></div><button class="reset" id="reset" disabled>Reset count</button></div></div>
+<section class="stage" aria-label="Coin"><div class="coin" aria-hidden="true"><div class="face">H</div><div class="face back">T</div></div><output id="result" aria-live="polite">Ready?</output><button class="flip" id="flip">Flip coin</button></section></main>
+<script>
+const el=id=>document.getElementById(id),coin=document.querySelector('.coin'),flip=el('flip'),reset=el('reset'),result=el('result');
+let side=0,counts=[0,0];
+function render(){el('heads').textContent=counts[0];el('tails').textContent=counts[1];el('total').textContent=counts[0]+counts[1]}
+flip.onclick=async()=>{
+ if(flip.disabled)return;
+ const next=crypto.getRandomValues(new Uint8Array(1))[0]&1;
+ flip.disabled=reset.disabled=true;
+ result.textContent='Flipping…';
+ const end=1080+180*next;
+ if(coin.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ await coin.animate([{transform:'rotateX('+side*180+'deg)'},{transform:'translateY(-26px) rotateX('+(end-450)+'deg)',offset:.48},{transform:'rotateX('+end+'deg)'}],{duration:850,easing:'ease-in-out'}).finished.catch(()=>{});
+ }
+ side=next;coin.style.transform='rotateX('+side*180+'deg)';counts[side]++;render();
+ result.textContent=side?'Tails':'Heads';flip.textContent='Flip again';flip.disabled=reset.disabled=false;
+};
+reset.onclick=()=>{counts=[0,0];render();side=0;coin.style.transform='none';result.textContent='Ready?';flip.textContent='Flip coin';reset.disabled=true};
+</script></body></html>
